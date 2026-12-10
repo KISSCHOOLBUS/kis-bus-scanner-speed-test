@@ -95,6 +95,11 @@
   color:#666;
 ">
 </div>
+      <div id="recordTime" style="
+  margin-top:5px;
+  font-size:14px;
+  color:#666;
+"></div>
 <button id="startBtn" type="button" onclick="startScanner()">
     MỞ CAMERA QUÉT QR
 </button>
@@ -346,8 +351,17 @@ showStudentCard(
   "#e3f2fd"
 );
 
+const recordStartedAt = performance.now();
+
 window[recordCallback] = function(record) {
   if (finished) return;
+
+  const recordTime = Math.round(
+    performance.now() - recordStartedAt
+  );
+
+  document.getElementById("recordTime").textContent =
+    "⏱ Thời gian ghi điểm danh: " + recordTime + " ms";
 
   if (record && record.success) {
     showStudentCard(
