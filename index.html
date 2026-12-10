@@ -277,6 +277,11 @@ function lookupStudent(token) {
 
   window[callbackName] = function(data) {
     if (finished) return;
+    const lookupTime = Math.round(
+  performance.now() - lookupStartedAt
+);
+
+result.textContent = "Thời gian tra cứu: " + lookupTime + " ms";
 
     clearTimeout(lookupTimer);
     delete window[callbackName];
@@ -698,11 +703,6 @@ if (stop.absentStudents && stop.absentStudents.length > 0) {
 
   window[callbackName] = function(data) {
     if (finished) return;
-    console.log(
-  "⏱️ Thời gian tra cứu QR:",
-  Math.round(performance.now() - lookupStartedAt),
-  "ms"
-);
 
     finish();
 
