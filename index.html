@@ -156,22 +156,66 @@ let lastScannedAt = 0;
 
 function loadBusAttendants() {
   const callbackName = "handleBusAttendants";
+  const select = document.getElementById("busSelect");
+
+  select.innerHTML = '<option value="">Đang tải danh sách xe...</option>';
+
+  let finished = false;
+  let timer;
+
+  const script = document.createElement("script");
+
+  function finish() {
+    finished = true;
+    clearTimeout(timer);
+    delete window[callbackName];
+    script.remove();
+  }
 
   window[callbackName] = function(data) {
-    const select = document.getElementById("busSelect");
+    if (finished) return;
+    finish();
+
+    if (!Array.isArray(data)) {
+      select.innerHTML = '<option value="">Dữ liệu danh sách xe không hợp lệ</option>';
+      console.error("Dữ liệu trả về không phải mảng:", data);
+      return;
+    }
+
     select.innerHTML = '<option value="">-- Chọn xe --</option>';
 
     data.forEach(item => {
       const option = document.createElement("option");
-      option.value = item.bus;
-      option.textContent = item.bus + " – " + item.attendantName;
-      option.dataset.attendantId = item.attendantId;
-      option.dataset.attendantName = item.attendantName;
+      option.value = item.bus || "";
+      option.textContent =
+        (item.bus || "Không rõ xe") + " – " +
+        (item.attendantName || "Chưa phân công");
+
+      option.dataset.attendantId = item.attendantId || "";
+      option.dataset.attendantName = item.attendantName || "";
+
       select.appendChild(option);
     });
+
+    if (data.length === 0) {
+      select.innerHTML = '<option value="">Không có xe đang hoạt động</option>';
+    }
+
+    console.log("Đã tải danh sách xe:", data.length);
   };
 
-  const script = document.createElement("script");
+  script.onerror = function() {
+    if (finished) return;
+    finish();
+    select.innerHTML = '<option value="">Không kết nối được máy chủ</option>';
+  };
+
+  timer = setTimeout(function() {
+    if (finished) return;
+    finish();
+    select.innerHTML = '<option value="">Máy chủ phản hồi quá lâu, thử tải lại</option>';
+  }, 15000);
+
   script.src = API_URL + "?action=getBusAttendants&callback=" + callbackName;
   document.body.appendChild(script);
 }
