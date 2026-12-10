@@ -248,6 +248,7 @@ function lookupStudent(token) {
 
   const callbackName = "handleQRLookup_" + Date.now();
   const recordCallback = "handleAttendance_" + Date.now();
+  const lookupStartedAt = performance.now();
 
   function finish(message) {
     if (finished) return;
@@ -697,6 +698,11 @@ if (stop.absentStudents && stop.absentStudents.length > 0) {
 
   window[callbackName] = function(data) {
     if (finished) return;
+    console.log(
+  "⏱️ Thời gian tra cứu QR:",
+  Math.round(performance.now() - lookupStartedAt),
+  "ms"
+);
 
     finish();
 
