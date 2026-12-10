@@ -89,6 +89,12 @@
   font-size:17px;
   overflow:visible;
 "></div>
+      <div id="lookupTime" style="
+  margin-top:5px;
+  font-size:14px;
+  color:#666;
+">
+</div>
 <button id="startBtn" type="button" onclick="startScanner()">
     MỞ CAMERA QUÉT QR
 </button>
@@ -281,7 +287,8 @@ function lookupStudent(token) {
   performance.now() - lookupStartedAt
 );
 
-result.textContent = "Thời gian tra cứu: " + lookupTime + " ms";
+document.getElementById("lookupTime").textContent =
+  "⏱ Thời gian tra cứu: " + lookupTime + " ms";
 
     clearTimeout(lookupTimer);
     delete window[callbackName];
