@@ -1128,35 +1128,53 @@ function renderAttendanceReport(data) {
     "width:100%;padding:14px;margin-top:12px;background:#087eaa;color:white;border:0;border-radius:8px;font-weight:bold;font-size:17px;";
 
   shareButton.onclick = async function() {
-    try {
-      const blob = await new Promise(resolve =>
-        canvas.toBlob(resolve, "image/png")
-      );
+  try {
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, "image/png")
+    );
 
-      if (!blob) {
-        throw new Error("Không thể tạo file ảnh.");
-      }
-
-      const file = new File([blob], "KIS_BUS_REPORT.png", {
-        type: "image/png"
-      });
-
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        await navigator.share({
-          files: [file],
-          title: "Báo cáo điểm danh KIS BUS"
-        });
-      } else {
-        alert("Thiết bị chưa hỗ trợ chia sẻ trực tiếp ảnh.");
-      }
-    } catch (error) {
-      if (error.name !== "AbortError") {
-        alert("Không thể chia sẻ ảnh: " + error.message);
-      }
+    if (!blob) {
+      throw new Error("Không thể tạo file ảnh.");
     }
-  };
 
-  resultBox.appendChild(shareButton);
+    const file = new File([blob], "KIS_BUS_REPORT.png", {
+      type: "image/png"
+    });
+
+    // Ưu tiên chia sẻ ảnh trực tiếp
+    if (
+      navigator.share &&
+      (!navigator.canShare || navigator.canShare({ files: [file] }))
+    ) {
+      await navigator.share({
+        files: [file],
+        title: "Báo cáo điểm danh KIS BUS"
+      });
+      return;
+    }
+
+    // Nếu không hỗ trợ chia sẻ trực tiếp: tải ảnh xuống
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+
+    link.href = url;
+    link.download = "KIS_BUS_REPORT.png";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(() => URL.revokeObjectURL(url), 10000);
+
+    alert("Ảnh đã được tải xuống. Bạn hãy mở Zalo và gửi ảnh từ thư viện ảnh hoặc thư mục Tải xuống.");
+
+  } catch (error) {
+    if (error.name !== "AbortError") {
+      alert("Không thể chia sẻ ảnh: " + error.message);
+    }
+  }
+};
+
+resultBox.appendChild(shareButton);
 }
   </script>
 </body>
