@@ -219,6 +219,9 @@ function loadRoutesForSelection() {
     if (data.length === 0) {
       routeSelect.innerHTML = '<option value="">Không có tuyến</option>';
     }
+    if (routeSelect.value) {
+  refreshAttendanceStats();
+}
   };
 
   script.onerror = function() {
