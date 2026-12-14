@@ -565,6 +565,7 @@ window[recordCallback] = function(record) {
   const callbackName = "handleStopDetails_" + Date.now();
 
   window[callbackName] = function(data) {
+    console.log("STOP DETAILS DATA:", data);
     delete window[callbackName];
 
     if (!data || !data.success) {
