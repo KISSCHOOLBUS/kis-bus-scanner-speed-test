@@ -548,6 +548,141 @@ window[recordCallback] = function(record) {
 
   document.body.appendChild(script);
 }
+    function refreshStopDetails() {
+  const bus = document.getElementById("busSelect").value;
+  const session = document.getElementById("sessionSelect").value;
+  const action = document.getElementById("actionSelect").value;
+  const routeId = document.getElementById("routeSelect").value;
+
+  const box = document.getElementById("stopDetails");
+  const content = document.getElementById("stopDetailsContent");
+
+  if (!bus || !routeId) {
+    box.style.display = "none";
+    return;
+  }
+
+  const callbackName = "handleStopDetails_" + Date.now();
+
+  window[callbackName] = function(data) {
+    delete window[callbackName];
+
+    if (!data || !data.success) {
+      content.textContent = "Không tải được danh sách điểm đón.";
+      return;
+    }
+
+    content.innerHTML = "";
+
+    (data.stops || []).forEach(stop => {
+      const section = document.createElement("div");
+
+      section.style.cssText =
+        "border:1px solid #ddd;border-radius:10px;padding:12px;margin-bottom:12px;";
+
+      const title = document.createElement("h3");
+      title.textContent = stop.stopName || stop.stopId || "Chưa xác định";
+      section.appendChild(title);
+
+      const summary = document.createElement("div");
+      summary.innerHTML =
+        "<p>Tổng: " + stop.total + " học sinh</p>" +
+        "<p>Đã ghi nhận: " + stop.completed + "</p>" +
+        "<p>Chưa ghi nhận: " + stop.pending + "</p>" +
+        "<p>Đã báo nghỉ: " + (stop.absent || 0) + "</p>";
+
+      section.appendChild(summary);
+
+      const list = document.createElement("div");
+
+      // HỌC SINH CHƯA ĐIỂM DANH
+      (stop.pendingStudents || []).forEach(student => {
+        const item = document.createElement("div");
+        item.style.cssText =
+          "padding:8px 0;border-bottom:1px solid #eee;";
+
+        const info = document.createElement("span");
+        info.textContent =
+          student.name + " " + student.grade +
+          "-" + student.className;
+
+        item.appendChild(info);
+
+        if (student.parentPhone) {
+          const phone = document.createElement("a");
+          phone.href = "tel:" + student.parentPhone;
+          phone.textContent = " 📞 GỌI PHỤ HUYNH";
+          phone.style.cssText =
+            "margin-left:10px;color:#2563eb;font-weight:bold;text-decoration:none;";
+
+          item.appendChild(phone);
+        } else {
+          const noPhone = document.createElement("span");
+          noPhone.textContent = " (Chưa có SĐT)";
+          noPhone.style.color = "#999";
+          item.appendChild(noPhone);
+        }
+
+        list.appendChild(item);
+      });
+
+      // HỌC SINH ĐÃ BÁO NGHỈ
+      if (stop.absentStudents && stop.absentStudents.length > 0) {
+        const absentTitle = document.createElement("div");
+        absentTitle.textContent = "🟠 ĐÃ BÁO NGHỈ / 결석 신고 완료";
+        absentTitle.style.cssText =
+          "font-weight:bold;color:#d97706;margin-top:12px;padding:8px 0;";
+
+        list.appendChild(absentTitle);
+
+        stop.absentStudents.forEach(student => {
+          const item = document.createElement("div");
+          item.style.cssText =
+            "padding:8px 0;border-bottom:1px solid #eee;color:#d97706;";
+
+          const info = document.createElement("div");
+          info.textContent =
+            student.name + " " + student.grade +
+            "-" + student.className + " (Đã báo nghỉ)";
+
+          item.appendChild(info);
+
+          if (student.absenceReason) {
+            const reason = document.createElement("div");
+            reason.textContent = "Lý do: " + student.absenceReason;
+            reason.style.cssText =
+              "font-size:12px;color:#777;margin-top:3px;";
+            item.appendChild(reason);
+          }
+
+          list.appendChild(item);
+        });
+      }
+
+      section.appendChild(list);
+      content.appendChild(section);
+    });
+
+    box.style.display = data.stops && data.stops.length ? "block" : "none";
+  };
+
+  const script = document.createElement("script");
+
+  script.src = API_URL +
+    "?action=report" +
+    "&bus=" + encodeURIComponent(bus) +
+    "&session=" + encodeURIComponent(session) +
+    "&actionType=" + encodeURIComponent(action) +
+    "&routeId=" + encodeURIComponent(routeId) +
+    "&callback=" + callbackName;
+
+  script.onerror = function() {
+    delete window[callbackName];
+    content.textContent = "Lỗi kết nối dữ liệu điểm đón.";
+  };
+
+  document.body.appendChild(script);
+}
     function refreshAttendanceStats() {
   const bus = document.getElementById("busSelect").value;
   const session = document.getElementById("sessionSelect").value;
