@@ -56,7 +56,7 @@
     <div style="text-align:left; margin-top:20px;">
 
   <label><b>CHỌN XE BUÝT</b></label>
-<select id="busSelect" onchange="refreshAttendanceStats()" style="width:100%; padding:12px; margin:8px 0 16px;">
+<select id="busSelect" onchange="loadRoutesForSelection(); refreshAttendanceStats()" style="width:100%; padding:12px; margin:8px 0 16px;">
   <option value="">Đang tải danh sách xe...</option>
 </select>
 
@@ -65,11 +65,15 @@
 </div>
 
 <label><b>CHỌN BUỔI</b></label>
-<select id="sessionSelect" onchange="refreshAttendanceStats()" style="width:100%; padding:12px; margin-bottom:16px;">
+<select id="sessionSelect" onchange="loadRoutesForSelection(); refreshAttendanceStats()" style="width:100%; padding:12px; margin-bottom:16px;">
   <option value="MORNING">BUỔI SÁNG</option>
   <option value="AFTERNOON">BUỔI CHIỀU</option>
 </select>
 
+  <label><b>CHỌN TUYẾN</b></label>
+<select id="routeSelect" style="width:100%; padding:12px; margin-bottom:16px;">
+  <option value="">-- Chọn xe trước --</option>
+</select>    
 
 <label><b>LƯỢT ĐIỂM DANH</b></label>
 <select id="actionSelect" onchange="refreshAttendanceStats()" style="width:100%; padding:12px; margin-bottom:16px;">
@@ -164,7 +168,72 @@ let isProcessingQR = false;
 let lastScannedToken = "";
 let lastScannedAt = 0;
     const API_URL = "https://script.google.com/macros/s/AKfycbw6uuRnNI_M0H3ndRyLPsRRjkgoT-eT1ZpFlfCQ0ffdqOv3Q0DRzHoNFE_c77v5sCRd7g/exec";
+function loadRoutesForSelection() {
+  const busNumber = document.getElementById("busSelect").value;
+  const session = document.getElementById("sessionSelect").value;
+  const routeSelect = document.getElementById("routeSelect");
 
+  if (!busNumber) {
+    routeSelect.innerHTML = '<option value="">-- Chọn xe trước --</option>';
+    return;
+  }
+
+  routeSelect.innerHTML = '<option value="">Đang tải danh sách tuyến...</option>';
+
+  const callbackName = "handleRoutes_" + Date.now();
+  const script = document.createElement("script");
+  let finished = false;
+
+  const timer = setTimeout(() => {
+    finish();
+    routeSelect.innerHTML = '<option value="">Tải tuyến quá lâu</option>';
+  }, 15000);
+
+  function finish() {
+    if (finished) return;
+    finished = true;
+    clearTimeout(timer);
+    delete window[callbackName];
+    script.remove();
+  }
+
+  window[callbackName] = function(data) {
+    if (finished) return;
+    finish();
+
+    if (!Array.isArray(data)) {
+      routeSelect.innerHTML = '<option value="">Dữ liệu tuyến không hợp lệ</option>';
+      return;
+    }
+
+    routeSelect.innerHTML = '<option value="">-- Chọn tuyến --</option>';
+
+    data.forEach(item => {
+      const option = document.createElement("option");
+      option.value = item.routeId;
+      option.textContent = item.routeName + " (" + item.routeId + ")";
+      routeSelect.appendChild(option);
+    });
+
+    if (data.length === 0) {
+      routeSelect.innerHTML = '<option value="">Không có tuyến</option>';
+    }
+  };
+
+  script.onerror = function() {
+    finish();
+    routeSelect.innerHTML = '<option value="">Lỗi kết nối</option>';
+  };
+
+  script.src = API_URL +
+    "?action=getRoutesForBus" +
+    "&busNumber=" + encodeURIComponent(busNumber) +
+    "&session=" + encodeURIComponent(session) +
+    "&callback=" + callbackName;
+
+  document.body.appendChild(script);
+}
+    
 function loadBusAttendants() {
   const callbackName = "handleBusAttendants";
   const select = document.getElementById("busSelect");
