@@ -64,16 +64,17 @@
   Chưa chọn xe
 </div>
 
+ <label><b>CHỌN TUYẾN</b></label>
+<select id="routeSelect" style="width:100%; padding:12px; margin-bottom:16px;">
+  <option value="">-- Chọn xe trước --</option>
+</select>        
+
 <label><b>CHỌN BUỔI</b></label>
 <select id="sessionSelect" onchange="loadRoutesForSelection(); refreshAttendanceStats()" style="width:100%; padding:12px; margin-bottom:16px;">
   <option value="MORNING">BUỔI SÁNG</option>
   <option value="AFTERNOON">BUỔI CHIỀU</option>
 </select>
 
-  <label><b>CHỌN TUYẾN</b></label>
-<select id="routeSelect" style="width:100%; padding:12px; margin-bottom:16px;">
-  <option value="">-- Chọn xe trước --</option>
-</select>    
 
 <label><b>LƯỢT ĐIỂM DANH</b></label>
 <select id="actionSelect" onchange="refreshAttendanceStats()" style="width:100%; padding:12px; margin-bottom:16px;">
